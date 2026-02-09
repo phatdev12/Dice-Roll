@@ -1,13 +1,11 @@
 package lab.phatdev.demo
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+//noinspection UsingMaterialAndMaterial3Libraries
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -15,47 +13,82 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.painterResource
 
-import demo.composeapp.generated.resources.Res
-import demo.composeapp.generated.resources.compose_multiplatform
+@Composable
+fun DiceFace(number: Int) {
+    Column(
+        modifier = Modifier
+            .size(160.dp)
+            .background(Color.White, RoundedCornerShape(24.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.SpaceEvenly
+    ) {
+        for (row in 0..2) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                for (col in 0..2) {
+                    val isVisible = isDotVisible(number, row, col)
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .background(
+                                color = if (isVisible) Color.Black else Color.Transparent,
+                                shape = CircleShape
+                            )
+                    )
+                }
+            }
+        }
+    }
+}
+
+fun isDotVisible(number: Int, row: Int, col: Int): Boolean {
+    return when (number) {
+        1 -> row == 1 && col == 1
+        2 -> (row == 0 && col == 2) || (row == 2 && col == 0)
+        3 -> (row == 0 && col == 2) || (row == 1 && col == 1) || (row == 2 && col == 0)
+        4 -> (row == 0 || row == 2) && (col == 0 || col == 2)
+        5 -> (row == 0 || row == 2) && (col == 0 || col == 2) || (row == 1 && col == 1)
+        6 -> (col == 0 || col == 2)
+        else -> false
+    }
+}
 
 @Composable
 @Preview
 fun App() {
-    MaterialTheme(
+    MaterialTheme {
+        var diceValue by remember { mutableStateOf(1) }
 
-    ) {
-        var showContent by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
+                .fillMaxSize()
+                .background(Color(0xFFF0F0F0)),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
+            Text(
+                text = "Phatdev Roll Dice",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF333333)
+            )
 
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally),
-                horizontalAlignment = Alignment.CenterHorizontally
+            Spacer(modifier = Modifier.height(40.dp))
+            DiceFace(number = diceValue)
+            Spacer(modifier = Modifier.height(40.dp))
+
+            Button(
+                onClick = { diceValue = (1..6).random() },
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.height(50.dp).width(150.dp)
             ) {
-                Image(painterResource(Res.drawable.compose_multiplatform), null)
-                Text(
-                    "Phat dev",
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    "Professor Of VKU Lab",
-                    fontSize = 14.sp,
-                    color = Color(0, 0, 0),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
+                Text("Roll", fontSize = 18.sp)
             }
         }
     }
